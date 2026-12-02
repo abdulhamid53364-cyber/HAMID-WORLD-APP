@@ -3,61 +3,159 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050914">
 <title>HAMID WORLD</title>
+
 <style>
-* { box-sizing:border-box; }
-body {
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#f3f6fc;
-  color:#17243b;
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#050914;
+ color:#fff;
 }
-header {
-  background:#1769e0;
-  color:white;
-  padding:28px 20px;
-  border-radius:0 0 25px 25px;
+header{
+ padding:25px 20px;
+ background:linear-gradient(135deg,#071b38,#063c78);
+ border-bottom:1px solid #087cff;
 }
-h1 { margin:0; font-size:28px; }
-header p { margin-bottom:0; }
-main { padding:20px; }
-h2 { font-size:20px; }
-.grid {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:14px;
+.logo{
+ font-size:27px;
+ font-weight:bold;
+ letter-spacing:1px;
+ color:#39aaff;
 }
-.card {
-  background:white;
-  padding:22px 12px;
-  border-radius:16px;
-  text-align:center;
-  box-shadow:0 3px 12px #dce4f0;
+header p{color:#b5d9ff;margin-bottom:0}
+main{padding:20px}
+.search{
+ width:100%;
+ padding:15px;
+ border:1px solid #1769c5;
+ border-radius:12px;
+ background:#0d192b;
+ color:white;
+ font-size:16px;
+ outline:none;
 }
-.icon { font-size:30px; }
-footer {
-  text-align:center;
-  padding:25px;
-  color:#718096;
+h2{font-size:20px;margin-top:28px}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:14px;
+}
+.card{
+ background:linear-gradient(145deg,#101f35,#091323);
+ border:1px solid #163d67;
+ border-radius:16px;
+ padding:23px 10px;
+ text-align:center;
+ cursor:pointer;
+ transition:.2s;
+}
+.card:active{transform:scale(.96)}
+.icon{font-size:32px;margin-bottom:10px}
+.card strong{font-size:15px}
+.card p{font-size:12px;color:#91a9c5;margin-bottom:0}
+.page{
+ display:none;
+ margin-top:20px;
+ padding:20px;
+ background:#0c192b;
+ border:1px solid #1769c5;
+ border-radius:14px;
+}
+.page button{
+ background:#087cff;
+ color:white;
+ border:0;
+ padding:12px 18px;
+ border-radius:9px;
+}
+footer{
+ text-align:center;
+ padding:30px;
+ color:#7188a5;
+ font-size:12px;
 }
 </style>
 </head>
+
 <body>
+
 <header>
-<h1>HAMID WORLD</h1>
-<p>Your World. Your Tools. One App.</p>
+ <div class="logo">🌐 HAMID WORLD</div>
+ <p>Your World. Your Tools. One App.</p>
 </header>
+
 <main>
-<h2>Welcome Home 👋</h2>
-<div class="grid">
-<div class="card"><div class="icon">🛠️</div>Tools</div>
-<div class="card"><div class="icon">🎮</div>Gaming</div>
-<div class="card"><div class="icon">🌐</div>Services</div>
-<div class="card"><div class="icon">👤</div>Profile</div>
-<div class="card"><div class="icon">📁</div>Files</div>
-<div class="card"><div class="icon">⚙️</div>Settings</div>
-</div>
+ <input class="search" id="search" placeholder="🔍 Search sections..." oninput="searchCards()">
+
+ <h2>Welcome Home 👋</h2>
+
+ <div class="grid" id="grid">
+  <div class="card" onclick="openPage('Tools')">
+   <div class="icon">🛠️</div>
+   <strong>Tools</strong><p>Useful online tools</p>
+  </div>
+
+  <div class="card" onclick="openPage('Gaming')">
+   <div class="icon">🎮</div>
+   <strong>Gaming</strong><p>Gaming hub</p>
+  </div>
+
+  <div class="card" onclick="openPage('Services')">
+   <div class="icon">🌐</div>
+   <strong>Services</strong><p>Explore services</p>
+  </div>
+
+  <div class="card" onclick="openPage('Profile')">
+   <div class="icon">👤</div>
+   <strong>Profile</strong><p>Your account</p>
+  </div>
+
+  <div class="card" onclick="openPage('Files')">
+   <div class="icon">📁</div>
+   <strong>Files</strong><p>Your file section</p>
+  </div>
+
+  <div class="card" onclick="openPage('Settings')">
+   <div class="icon">⚙️</div>
+   <strong>Settings</strong><p>App preferences</p>
+  </div>
+ </div>
+
+ <section class="page" id="page">
+  <h2 id="pageTitle"></h2>
+  <p id="pageText"></p>
+  <button onclick="goHome()">← Back to Home</button>
+ </section>
 </main>
+
 <footer>© 2026 HAMID WORLD</footer>
+
+<script>
+function openPage(name){
+ document.getElementById('grid').style.display='none';
+ document.getElementById('search').style.display='none';
+ document.getElementById('page').style.display='block';
+ document.getElementById('pageTitle').textContent=name;
+ document.getElementById('pageText').textContent=
+ name+' section is ready for the next development stage.';
+}
+
+function goHome(){
+ document.getElementById('grid').style.display='grid';
+ document.getElementById('search').style.display='block';
+ document.getElementById('page').style.display='none';
+}
+
+function searchCards(){
+ let value=document.getElementById('search').value.toLowerCase();
+ document.querySelectorAll('.card').forEach(card=>{
+  card.style.display=card.innerText.toLowerCase().includes(value)?'block':'none';
+ });
+}
+</script>
+
 </body>
 </html>
