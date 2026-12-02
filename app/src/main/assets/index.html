@@ -102,10 +102,81 @@ footer{
 .search-engines a:active {
   background: #087bdb;
 }
-\n</style>
+
+
+#browserToolbar{
+ position:sticky;
+ top:0;
+ z-index:999;
+ background:#071326;
+ border-bottom:1px solid #168bff;
+ padding:10px;
+ box-shadow:0 3px 14px rgba(0,120,255,.2);
+}
+.browser-controls{
+ display:flex;
+ gap:8px;
+ margin-bottom:9px;
+}
+.browser-controls button,
+.browser-address button{
+ background:#087cff;
+ color:white;
+ border:0;
+ border-radius:8px;
+ padding:10px 14px;
+ font-size:17px;
+}
+.browser-address{
+ display:flex;
+ gap:6px;
+ width:100%;
+}
+#browserEngine{
+ max-width:112px;
+ background:#10243e;
+ color:white;
+ border:1px solid #1769c5;
+ border-radius:8px;
+ padding:8px 4px;
+}
+#browserAddress{
+ flex:1;
+ min-width:0;
+ background:#0d192b;
+ color:white;
+ border:1px solid #1769c5;
+ border-radius:8px;
+ padding:11px 8px;
+ font-size:14px;
+}
+
+</style>
 </head>
 
 <body>
+
+<nav id="browserToolbar">
+  <div class="browser-controls">
+    <button onclick="browserBack()" title="Back">←</button>
+    <button onclick="browserForward()" title="Forward">→</button>
+    <button onclick="browserReload()" title="Reload">⟳</button>
+    <button onclick="goHome()" title="Home">⌂</button>
+  </div>
+  <div class="browser-address">
+    <select id="browserEngine">
+      <option value="https://www.google.com/search?q=">Google</option>
+      <option value="https://www.bing.com/search?q=">Bing</option>
+      <option value="https://search.yahoo.com/search?p=">Yahoo</option>
+      <option value="https://duckduckgo.com/?q=">DuckDuckGo</option>
+      <option value="https://search.brave.com/search?q=">Brave</option>
+    </select>
+    <input id="browserAddress" placeholder="Search or enter website URL"
+      onkeydown="if(event.key==='Enter') browserGo()">
+    <button onclick="browserGo()">Go</button>
+  </div>
+</nav>
+
 
 <header>
  <div class="logo">🌐 HAMID WORLD</div>
@@ -195,6 +266,44 @@ function searchCards(){
   card.style.display=card.innerText.toLowerCase().includes(value)?'block':'none';
  });
 }
+
+function browserGo(){
+ const input = document.getElementById('browserAddress');
+ const engine = document.getElementById('browserEngine').value;
+ let value = input.value.trim();
+ if(!value) return;
+
+ let url;
+ if(/^https?:\/\//i.test(value)){
+   url = value;
+ } else if(/^[a-z0-9-]+(\.[a-z0-9-]+)+([/:?#].*)?$/i.test(value)){
+   url = 'https://' + value;
+ } else {
+   url = engine + encodeURIComponent(value);
+ }
+
+ if (window.AndroidBrowser) {
+   AndroidBrowser.openUrl(url);
+ } else {
+   window.open(url, '_blank');
+ }
+}
+
+function browserBack(){
+ if (window.AndroidBrowser) AndroidBrowser.back();
+ else if(history.length > 1) history.back();
+}
+
+function browserForward(){
+ if (window.AndroidBrowser) AndroidBrowser.forward();
+ else history.forward();
+}
+
+function browserReload(){
+ if (window.AndroidBrowser) AndroidBrowser.reload();
+ else location.reload();
+}
+
 </script>
 
 </body>
