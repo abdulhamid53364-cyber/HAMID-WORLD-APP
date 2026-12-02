@@ -151,6 +151,16 @@ footer{
  font-size:14px;
 }
 
+
+/* HAMID WORLD GAMING DASHBOARD */
+.game-panel{background:linear-gradient(145deg,#10294a,#081323);border:1px solid #168bff;border-radius:16px;padding:16px;margin:14px 0}
+.game-bonus{text-align:center;background:linear-gradient(135deg,#073c78,#0755a5);padding:22px;border-radius:14px}
+.game-bonus h2{font-size:34px;margin:8px}
+.game-btn{width:100%;padding:13px;border:0;border-radius:10px;background:#087cff;color:white;font-weight:bold;font-size:15px;margin-top:10px}
+.game-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.game-tile{background:#10243e;border:1px solid #1769c5;border-radius:12px;padding:18px 8px;text-align:center;color:white}
+.game-muted{color:#9bb5d3;font-size:12px}
+
 </style>
 </head>
 
@@ -248,10 +258,54 @@ function openPage(name){
        <a href="https://duckduckgo.com/" target="_blank" rel="noopener">🦆 DuckDuckGo</a>
        <a href="https://search.brave.com/" target="_blank" rel="noopener">🦁 Brave Search</a>
      </div>`;
+ } else if(name === 'Gaming'){
+   pageText.innerHTML = `
+     <div class="game-panel game-bonus">
+       <div style="font-size:38px">🎁</div>
+       <h2>30 Welcome Points</h2>
+       <p>New member reward</p>
+       <button class="game-btn" onclick="claimWelcomePoints()">CLAIM BONUS</button>
+       <p id="bonusStatus" class="game-muted">One-time welcome reward</p>
+     </div>
+
+     <div class="game-panel">
+       <h3>🏆 My Points</h3>
+       <h2 id="gamePoints">0 Points</h2>
+       <p class="game-muted">Arcade points — no cash value</p>
+     </div>
+
+     <h3>🎮 Arcade Games</h3>
+     <div class="game-grid">
+       <div class="game-tile">🔢<br><b>Number Challenge</b><p class="game-muted">Coming soon</p></div>
+       <div class="game-tile">🚀<br><b>Rocket Arcade</b><p class="game-muted">Coming soon</p></div>
+       <div class="game-tile">🧠<br><b>Brain Quiz</b><p class="game-muted">Coming soon</p></div>
+       <div class="game-tile">🎯<br><b>Target Challenge</b><p class="game-muted">Coming soon</p></div>
+     </div>
+   `;
+   updateGamePoints();
  } else {
    pageText.textContent =
      name + ' section is ready for the next development stage.';
  }
+}
+
+
+function updateGamePoints(){
+ const points = Number(localStorage.getItem('hw_points') || 0);
+ const el = document.getElementById('gamePoints');
+ if(el) el.textContent = points + ' Points';
+}
+
+function claimWelcomePoints(){
+ if(localStorage.getItem('hw_bonus_claimed') === 'yes'){
+   document.getElementById('bonusStatus').textContent = 'Bonus already claimed.';
+   return;
+ }
+ const points = Number(localStorage.getItem('hw_points') || 0) + 30;
+ localStorage.setItem('hw_points', points);
+ localStorage.setItem('hw_bonus_claimed', 'yes');
+ updateGamePoints();
+ document.getElementById('bonusStatus').textContent = '30 Welcome Points claimed!';
 }
 
 function goHome(){
