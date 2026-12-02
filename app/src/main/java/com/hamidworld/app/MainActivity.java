@@ -17,6 +17,7 @@ import android.webkit.JavascriptInterface;
 import android.net.Uri;
 import android.os.Handler;
 import android.widget.Toast;
+import com.google.firebase.FirebaseApp;
 
 public class MainActivity extends Activity {
 
@@ -27,6 +28,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        FirebaseApp.initializeApp(this);
 
         getWindow().setStatusBarColor(Color.WHITE);
         getWindow().setNavigationBarColor(Color.WHITE);
