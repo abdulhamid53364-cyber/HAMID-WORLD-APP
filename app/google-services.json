@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "966623217495",
+    "firebase_url": "https://hamid-world-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "hamid-world",
+    "storage_bucket": "hamid-world.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:966623217495:android:56bcb902a70796dd3f2012",
+        "android_client_info": {
+          "package_name": "com.hamidworld.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC1Mq2Y1wonOFwdXAGcD26IKudrAalPfeY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
