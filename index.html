@@ -5,6 +5,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>HAMID WORLD</title>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+  if (window.firebase && firebase.apps.length === 0) {
+    firebase.initializeApp(firebaseConfig);
+  }
+</script>
 <style>
   :root {
     --bg: #0b1020;
@@ -294,21 +302,20 @@
 <!-- AUTH MODAL -->
 <div id="authModal" class="modal" onclick="if(event.target===this) closeAuth()">
   <div class="modal-card">
-    <h3 style="margin-top:0;">Login / Real OTP Setup</h3>
-    <div class="muted" style="margin-bottom:10px;">Enter your name, Gmail, or Indian mobile number (+91) for OTP verification.</div>
-    <input id="authName" type="text" placeholder="Display Name (e.g. Abdul)" style="margin-bottom:8px;">
-    <input id="authPhone" type="tel" placeholder="+91 Mobile Number or Gmail" style="margin-bottom:8px;">
-    <div id="otpArea" style="display:none;margin-bottom:8px;">
-      <input id="otpCode" type="number" placeholder="Enter 6-digit OTP">
+    <h3 style="margin-top:0;">HAMID WORLD Account</h3>
+    <div class="muted" style="margin-bottom:10px;">Create an account or login using your email.</div>
+    <input id="authName" type="text" placeholder="Your Display Name" style="margin-bottom:8px;">
+    <input id="authEmail" type="email" placeholder="Email Address" style="margin-bottom:8px;">
+    <input id="authPassword" type="password" placeholder="Password (minimum 6 characters)" style="margin-bottom:8px;">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn" style="flex:1;" onclick="emailSignup()">Sign Up</button>
+      <button class="btn" style="flex:1;" onclick="emailLogin()">Login</button>
     </div>
-    <div style="display:flex;gap:8px;">
-      <button class="btn" style="flex:1;" onclick="handleOtpStep()">Send / Verify OTP</button>
-      <button class="btn btn-ghost" onclick="closeAuth()">Close</button>
-    </div>
+    <button class="btn btn-ghost" style="width:100%;margin-top:8px;" onclick="resetPassword()">Forgot Password?</button>
+    <button class="btn btn-ghost" style="width:100%;margin-top:8px;" onclick="closeAuth()">Close</button>
     <div id="authStatus" class="status-bar"></div>
   </div>
 </div>
-
 <script>
   // Safe storage wrapper to prevent WebView crashes
   const safeStore = {
@@ -434,36 +441,109 @@
     }
   }
 
-  // Auth modal
-  function openAuth() { document.getElementById('authModal').classList.add('open'); }
-  function closeAuth() { document.getElementById('authModal').classList.remove('open'); }
-  function handleOtpStep() {
-    const name = document.getElementById('authName').value.trim() || 'Abdul';
-    const target = document.getElementById('authPhone').value.trim();
-    const status = document.getElementById('authStatus');
-    const otpArea = document.getElementById('otpArea');
 
-    if (!target) {
-      status.textContent = 'Please enter your +91 mobile number or Gmail.';
+  // Firebase Email Authentication
+  function openAuth() {
+    document.getElementById('authModal').classList.add('open');
+  }
+
+  function closeAuth() {
+    document.getElementById('authModal').classList.remove('open');
+  }
+
+  function authMessage(message) {
+    document.getElementById('authStatus').textContent = message;
+  }
+
+  function getAuthInputs() {
+    return {
+      name: document.getElementById('authName').value.trim(),
+      email: document.getElementById('authEmail').value.trim(),
+      password: document.getElementById('authPassword').value
+    };
+  }
+
+  function firebaseError(error) {
+    const messages = {
+      'auth/email-already-in-use': 'This email is already registered. Please login.',
+      'auth/invalid-email': 'Please enter a valid email address.',
+      'auth/weak-password': 'Password must contain at least 6 characters.',
+      'auth/user-not-found': 'Account not found. Please sign up first.',
+      'auth/wrong-password': 'Incorrect email or password.',
+      'auth/invalid-credential': 'Incorrect email or password.',
+      'auth/too-many-requests': 'Too many attempts. Please try again later.',
+      'auth/network-request-failed': 'Network error. Check your internet.'
+    };
+    authMessage(messages[error.code] || 'Authentication failed. Please try again.');
+  }
+
+  async function emailSignup() {
+    const {name, email, password} = getAuthInputs();
+    if (!name || !email || !password) {
+      authMessage('Enter your name, email and password.');
       return;
     }
-    if (otpArea.style.display === 'none') {
-      // Connect Firebase Auth signInWithPhoneNumber() here for real SMS delivery
-      expectedOtp = String(Math.floor(100000 + Math.random() * 900000));
-      otpArea.style.display = 'block';
-      status.textContent = `Connect Firebase Phone Auth for real SMS. Test OTP: ${expectedOtp}`;
-    } else {
-      const entered = document.getElementById('otpCode').value.trim();
-      if (entered === expectedOtp) {
-        safeStore.set('hw_user', name);
-        document.getElementById('userLabel').textContent = `Hi, ${name} • Verified`;
-        status.textContent = 'Verified successfully!';
-        setTimeout(closeAuth, 700);
-      } else {
-        status.textContent = 'Invalid OTP. Try again.';
-      }
+    if (password.length < 6) {
+      authMessage('Password must contain at least 6 characters.');
+      return;
+    }
+    if (!window.firebase || !firebase.apps.length) {
+      authMessage('Firebase could not load. Check internet and configuration.');
+      return;
+    }
+    try {
+      const result = await firebase.auth().createUserWithEmailAndPassword(email, password);
+      await result.user.updateProfile({displayName: name});
+      authMessage('Account created successfully!');
+    } catch (error) {
+      firebaseError(error);
     }
   }
+
+  async function emailLogin() {
+    const {email, password} = getAuthInputs();
+    if (!email || !password) {
+      authMessage('Enter your email and password.');
+      return;
+    }
+    try {
+      await firebase.auth().signInWithEmailAndPassword(email, password);
+    } catch (error) {
+      firebaseError(error);
+    }
+  }
+
+  async function resetPassword() {
+    const email = document.getElementById('authEmail').value.trim();
+    if (!email) {
+      authMessage('Enter your email first.');
+      return;
+    }
+    try {
+      await firebase.auth().sendPasswordResetEmail(email);
+      authMessage('Password reset email sent. Check your inbox.');
+    } catch (error) {
+      firebaseError(error);
+    }
+  }
+
+  if (window.firebase && firebase.apps.length) {
+    firebase.auth().onAuthStateChanged(user => {
+      if (user) {
+        const name = user.displayName || user.email.split('@')[0];
+        safeStore.set('hw_user', name);
+        document.getElementById('userLabel').textContent = `Hi, ${name}`;
+        authMessage('Signed in successfully.');
+        closeAuth();
+      } else {
+        safeStore.set('hw_user', 'Abdul');
+        document.getElementById('userLabel').textContent = 'Login';
+      }
+    });
+  } else {
+    console.error('Firebase SDK or configuration failed to load.');
+  }
+
 </script>
 </body>
 </html>
