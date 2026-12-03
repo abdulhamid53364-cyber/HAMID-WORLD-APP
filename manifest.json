@@ -1,0 +1,12 @@
+{
+  "background_color": "#ffffff",
+  "dir": "ltr",
+  "display": "standalone",
+  "name": "HAMID WORLD",
+  "orientation": "any",
+  "scope": "/",
+  "short_name": "HAMID WORLD",
+  "start_url": "/",
+  "theme_color": "#ffffff",
+  "id": "com.hamidworld.app"
+}
