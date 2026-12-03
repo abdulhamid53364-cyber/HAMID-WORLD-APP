@@ -161,6 +161,20 @@ footer{
 .game-tile{background:#10243e;border:1px solid #1769c5;border-radius:12px;padding:18px 8px;text-align:center;color:white}
 .game-muted{color:#9bb5d3;font-size:12px}
 
+
+/* HAMID WORLD CHAT */
+.chat-wrap{display:flex;flex-direction:column;gap:14px;text-align:left}
+.chat-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.chat-search{width:100%;padding:13px;border-radius:12px;border:1px solid #24476e;background:#071426;color:white;font-size:15px}
+.chat-card{display:flex;align-items:center;gap:12px;padding:13px;background:#10233b;border:1px solid #1b426b;border-radius:13px;color:white}
+.chat-avatar{width:46px;height:46px;border-radius:50%;background:#1769c5;display:grid;place-items:center;font-size:20px;font-weight:bold;flex-shrink:0}
+.chat-info{flex:1;min-width:0}
+.chat-info strong{display:block}
+.chat-info small{color:#9db4d0}
+.chat-status{font-size:12px;color:#38d996}
+.chat-empty{text-align:center;padding:30px 12px;color:#a9bfd9;background:#10233b;border-radius:14px}
+.chat-action{padding:11px 15px;border:0;border-radius:10px;background:#087cff;color:white;font-weight:bold}
+
 </style>
 </head>
 
@@ -283,6 +297,23 @@ function openPage(name){
      </div>
    `;
    updateGamePoints();
+ } else if(name === 'Services'){
+   pageText.innerHTML = `
+     <div class="chat-wrap">
+       <div class="chat-top">
+         <h3>Messages</h3>
+         <span class="chat-status">HAMID CHAT</span>
+       </div>
+       <input class="chat-search" id="chatSearch" placeholder="Search people...">
+       <div id="chatList">
+         <div class="chat-empty">
+           <div style="font-size:42px">💬</div>
+           <h3>Welcome to HAMID Chat</h3>
+           <p>Your conversations will appear here.</p>
+           <p>Online messaging setup is next.</p>
+         </div>
+       </div>
+     </div>`;
  } else {
    pageText.textContent =
      name + ' section is ready for the next development stage.';
