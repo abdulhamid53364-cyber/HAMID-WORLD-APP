@@ -1,0 +1,80 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.admin == true ||
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+      );
+    }
+
+    // Users: read own profile or admin; sensitive fields (role, balance) cannot be altered by client
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow update: if isOwner(uid)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'status', 'totalOrders', 'totalSpent', 'uid']);
+      allow create, delete: if false;
+    }
+
+    // Wallets & Ledger: strictly server-managed (read-only for owner/admin)
+    match /wallets/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow write: if false;
+    }
+    match /transactions/{txId} {
+      allow read: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow write: if false;
+    }
+
+    // Orders, Payments, Refunds: strictly server-managed
+    match /orders/{orderId} {
+      allow read: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow write: if false;
+    }
+    match /payments/{paymentId} {
+      allow read: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow write: if false;
+    }
+    match /refunds/{refundId} {
+      allow read: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow write: if false;
+    }
+
+    // Public catalog & settings
+    match /services/{serviceId} {
+      allow read: if resource.data.enabled == true || isAdmin();
+      allow write: if false;
+    }
+    match /settings/{docId} {
+      allow read: if docId == 'public' || isAdmin();
+      allow write: if false;
+    }
+
+    // Support Tickets & Notifications
+    match /support_tickets/{ticketId} {
+      allow read: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow write: if false;
+    }
+    match /notifications/{notifId} {
+      allow read: if isSignedIn() && (resource.data.uid == request.auth.uid || resource.data.uid == 'all' || isAdmin());
+      allow update: if isSignedIn() && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+      allow create, delete: if false;
+    }
+
+    // Admin-only collections
+    match /audit_logs/{logId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+    match /provider_configs/{cfgId} {
+      allow read, write: if false;
+    }
+  }
+}

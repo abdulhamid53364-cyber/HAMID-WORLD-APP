@@ -527,14 +527,34 @@
     }
   }
 
+  const HW_API_URL = 'https://washer-mount-contain-trucks.trycloudflare.com';
+
   if (window.firebase && firebase.apps.length) {
-    firebase.auth().onAuthStateChanged(user => {
+    firebase.auth().onAuthStateChanged(async user => {
       if (user) {
         const name = user.displayName || user.email.split('@')[0];
         safeStore.set('hw_user', name);
         document.getElementById('userLabel').textContent = `Hi, ${name}`;
-        authMessage('Signed in successfully.');
-        closeAuth();
+
+        try {
+          const token = await user.getIdToken();
+          const response = await fetch(`${HW_API_URL}/api/me`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || 'Backend authentication failed');
+          }
+
+          console.log('HAMID WORLD backend authenticated:', data.uid);
+          authMessage('Signed in successfully.');
+          closeAuth();
+        } catch (error) {
+          console.error('Backend authentication error:', error);
+          authMessage('Login successful, but backend connection failed.');
+        }
       } else {
         safeStore.set('hw_user', 'Abdul');
         document.getElementById('userLabel').textContent = 'Login';

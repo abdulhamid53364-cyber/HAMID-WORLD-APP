@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="manifest" href="manifest.json">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>HAMID WORLD</title>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+  if (window.firebase && firebase.apps.length === 0) {
+    firebase.initializeApp(firebaseConfig);
+  }
+</script>
+<style>
+  :root {
+    --bg: #0b1020;
+    --card: #131b31;
+    --card-2: #19233f;
+    --border: rgba(255,255,255,0.09);
+    --text: #f3f6ff;
+    --muted: #93a1c6;
+    --accent: #38bdf8;
+    --accent-2: #6366f1;
+    --ok: #22c55e;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 84px;
+    overflow-x: hidden;
+  }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: rgba(11,16,32,0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand { font-weight: 800; font-size: 16px; letter-spacing: 0.5px; }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+  .container { padding: 14px; max-width: 600px; margin: 0 auto; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 15px;
+    margin-bottom: 14px;
+  }
+  .card h3 { margin: 0 0 8px; font-size: 16px; }
+  .muted { color: var(--muted); font-size: 13px; line-height: 1.45; }
+  .search-row { display: flex; gap: 8px; margin-bottom: 10px; }
+  input, select, textarea {
+    width: 100%;
+    background: #0d1428;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 14px;
+    border-radius: 14px;
+    font-size: 14px;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  .btn {
+    border: none;
+    border-radius: 14px;
+    padding: 11px 16px;
+    font-weight: 600;
+    font-size: 14px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-ghost {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 12px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .chip.active { background: var(--accent); color: #06101f; font-weight: 700; border-color: transparent; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .chat-box {
+    height: 240px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    background: #0d1428;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    margin-bottom: 10px;
+  }
+  .msg {
+    max-width: 80%;
+    padding: 9px 13px;
+    border-radius: 14px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .msg.me { align-self: flex-end; background: var(--accent-2); }
+  .msg.them { align-self: flex-start; background: var(--card-2); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .nav {
+    position: fixed;
+    bottom: 10px;
+    left: 12px;
+    right: 12px;
+    max-width: 576px;
+    margin: 0 auto;
+    background: rgba(19,27,49,0.96);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    display: flex;
+    justify-content: space-around;
+    padding: 8px 4px;
+    z-index: 30;
+  }
+  .nav button {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 11px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 6px 10px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .nav button.active { color: var(--accent); background: rgba(56,189,248,0.12); font-weight: 700; }
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.72);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+  .modal.open { display: flex; }
+  .modal-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 18px;
+  }
+  .status-bar {
+    font-size: 12px;
+    color: var(--accent);
+    margin-top: 8px;
+    min-height: 16px;
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">HAMID WORLD</div>
+  <div class="pill" onclick="openAuth()">
+    <span class="dot"></span>
+    <span id="userLabel">Hi, Abdul • Account</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- SEARCH TAB -->
+  <div id="tab-search" class="section active">
+    <div class="card">
+      <div class="search-row">
+        <input id="searchInput" type="text" placeholder="Search Google, Images, Videos, News..." onkeydown="if(event.key==='Enter') runSearch()">
+        <button class="btn" onclick="runSearch()">Go</button>
+      </div>
+      <div class="chips" style="margin-bottom:10px;">
+        <div class="chip active" data-engine="google" onclick="setEngine(this)">Google</div>
+        <div class="chip" data-engine="images" onclick="setEngine(this)">Images</div>
+        <div class="chip" data-engine="videos" onclick="setEngine(this)">Videos</div>
+        <div class="chip" data-engine="news" onclick="setEngine(this)">News</div>
+        <div class="chip" data-engine="bing" onclick="setEngine(this)">Bing</div>
+        <div class="chip" data-engine="ddg" onclick="setEngine(this)">DuckDuckGo</div>
+        <div class="chip" data-engine="youtube" onclick="setEngine(this)">YouTube</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Smart Web Search</h3>
+      <div class="muted" style="margin-bottom:12px;">Search anything above to open direct results from Google or your selected search engine without crashes.</div>
+      <div class="chips">
+        <div class="chip" onclick="quickSearch('Artificial Intelligence')">Artificial Intelligence</div>
+        <div class="chip" onclick="quickSearch('ISRO Missions')">ISRO Missions</div>
+        <div class="chip" onclick="quickSearch('Android Development')">Android Dev</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHAT TAB -->
+  <div id="tab-chat" class="section">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;">Direct Chat</h3>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-ghost" style="padding:7px 10px;font-size:12px;" onclick="safeCall('Voice')">Voice Call</button>
+          <button class="btn btn-ghost" style="padding:7px 10px;font-size:12px;" onclick="safeCall('Video')">Video Call</button>
+        </div>
+      </div>
+      <div id="chatBox" class="chat-box">
+        <div class="msg them">Assalamu Alaikum Abdul! HAMID WORLD chat ready hai.</div>
+      </div>
+      <div class="search-row" style="margin:0;">
+        <input id="chatInput" type="text" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendMsg()">
+        <button class="btn" onclick="sendMsg()">Send</button>
+      </div>
+      <div id="callStatus" class="status-bar"></div>
+    </div>
+  </div>
+
+  <!-- STUDIO TAB -->
+  <div id="tab-studio" class="section">
+    <div class="card">
+      <h3>AI Prompt & Image Studio</h3>
+      <div class="muted" style="margin-bottom:10px;">4K natural texture & portrait prompt generator.</div>
+      <input id="promptTopic" type="text" placeholder="Enter subject (e.g. street portrait at golden hour)" style="margin-bottom:10px;">
+      <button class="btn" style="width:100%;" onclick="buildPrompt()">Generate 4K Prompt</button>
+      <textarea id="promptOut" rows="4" readonly style="margin-top:10px;" placeholder="Generated prompt will appear here..."></textarea>
+    </div>
+  </div>
+
+  <!-- TOOLS TAB -->
+  <div id="tab-tools" class="section">
+    <div class="card">
+      <h3>Quick Web Utilities</h3>
+      <div class="grid-2">
+        <button class="btn btn-ghost" onclick="openDirect('https://translate.google.com')">Google Translate</button>
+        <button class="btn btn-ghost" onclick="openDirect('https://maps.google.com')">Google Maps</button>
+        <button class="btn btn-ghost" onclick="openDirect('https://mail.google.com')">Gmail</button>
+        <button class="btn btn-ghost" onclick="openDirect('https://drive.google.com')">Google Drive</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARENA TAB -->
+  <div id="tab-arena" class="section">
+    <div class="card">
+      <h3>Mini Reaction Arena</h3>
+      <div class="muted" style="margin-bottom:10px;">Tap Start, wait for green, and tap fast to test your reflex speed!</div>
+      <button id="arenaBtn" class="btn" style="width:100%;padding:22px;font-size:16px;" onclick="arenaTap()">Start Reflex Test</button>
+      <div id="arenaResult" class="status-bar"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="nav">
+  <button class="active" onclick="switchTab('search', this)"><span>Search</span></button>
+  <button onclick="switchTab('chat', this)"><span>Chat</span></button>
+  <button onclick="switchTab('studio', this)"><span>Studio</span></button>
+  <button onclick="switchTab('tools', this)"><span>Tools</span></button>
+  <button onclick="switchTab('arena', this)"><span>Arena</span></button>
+</div>
+
+<!-- AUTH MODAL -->
+<div id="authModal" class="modal" onclick="if(event.target===this) closeAuth()">
+  <div class="modal-card">
+    <h3 style="margin-top:0;">HAMID WORLD Account</h3>
+    <div class="muted" style="margin-bottom:10px;">Create an account or login using your email.</div>
+    <input id="authName" type="text" placeholder="Your Display Name" style="margin-bottom:8px;">
+    <input id="authEmail" type="email" placeholder="Email Address" style="margin-bottom:8px;">
+    <input id="authPassword" type="password" placeholder="Password (minimum 6 characters)" style="margin-bottom:8px;">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn" style="flex:1;" onclick="emailSignup()">Sign Up</button>
+      <button class="btn" style="flex:1;" onclick="emailLogin()">Login</button>
+    </div>
+    <button class="btn btn-ghost" style="width:100%;margin-top:8px;" onclick="resetPassword()">Forgot Password?</button>
+    <button class="btn btn-ghost" style="width:100%;margin-top:8px;" onclick="closeAuth()">Close</button>
+    <div id="authStatus" class="status-bar"></div>
+  </div>
+</div>
+<script>
+  // Safe storage wrapper to prevent WebView crashes
+  const safeStore = {
+    get(k, fallback) {
+      try { return localStorage.getItem(k) || fallback; } catch (e) { return fallback; }
+    },
+    set(k, v) {
+      try { localStorage.setItem(k, v); } catch (e) {}
+    }
+  };
+
+  let currentEngine = 'google';
+  let expectedOtp = null;
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const savedName = safeStore.get('hw_user', 'Abdul');
+    document.getElementById('userLabel').textContent = `Hi, ${savedName} • Verified`;
+  });
+
+  function switchTab(id, el) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    el.classList.add('active');
+  }
+
+  function setEngine(el) {
+    document.querySelectorAll('#tab-search .chip[data-engine]').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    currentEngine = el.getAttribute('data-engine');
+  }
+
+  function openDirect(url) {
+    // Same-window navigation prevents WebIntoApp popup crashes
+    window.location.href = url;
+  }
+
+  function runSearch() {
+    const q = document.getElementById('searchInput').value.trim();
+    if (!q) return;
+    const enc = encodeURIComponent(q);
+    const map = {
+      google: `https://www.google.com/search?q=${enc}`,
+      images: `https://www.google.com/search?tbm=isch&q=${enc}`,
+      videos: `https://www.google.com/search?tbm=vid&q=${enc}`,
+      news: `https://www.google.com/search?tbm=nws&q=${enc}`,
+      bing: `https://www.bing.com/search?q=${enc}`,
+      ddg: `https://duckduckgo.com/?q=${enc}`,
+      youtube: `https://www.youtube.com/results?search_query=${enc}`
+    };
+    openDirect(map[currentEngine] || map.google);
+  }
+
+  function quickSearch(term) {
+    document.getElementById('searchInput').value = term;
+    runSearch();
+  }
+
+  function sendMsg() {
+    const inp = document.getElementById('chatInput');
+    const txt = inp.value.trim();
+    if (!txt) return;
+    const box = document.getElementById('chatBox');
+    const m = document.createElement('div');
+    m.className = 'msg me';
+    m.textContent = txt;
+    box.appendChild(m);
+    inp.value = '';
+    box.scrollTop = box.scrollHeight;
+  }
+
+  // Crash-proof call handler for WebViews without mic/camera permissions
+  function safeCall(type) {
+    const status = document.getElementById('callStatus');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      status.textContent = `${type} call is not supported in this browser wrapper.`;
+      return;
+    }
+    status.textContent = `Requesting ${type.toLowerCase()} permission...`;
+    navigator.mediaDevices.getUserMedia({ audio: true, video: type === 'Video' })
+      .then(stream => {
+        stream.getTracks().forEach(t => t.stop());
+        status.textContent = `${type} hardware ready! Connect signaling server to dial.`;
+      })
+      .catch(() => {
+        status.textContent = `${type} permission blocked in app settings (no crash).`;
+      });
+  }
+
+  function buildPrompt() {
+    const topic = document.getElementById('promptTopic').value.trim() || 'cinematic portrait';
+    document.getElementById('promptOut').value =
+      `${topic}, ultra-detailed natural skin texture, authentic facial proportions, 85mm lens, soft natural lighting, RAW photo, 4K resolution, no artificial smoothing`;
+  }
+
+  // Mini Arena game
+  let arenaState = 'idle', arenaTimer = null, arenaStart = 0;
+  function arenaTap() {
+    const btn = document.getElementById('arenaBtn');
+    const res = document.getElementById('arenaResult');
+    if (arenaState === 'idle') {
+      arenaState = 'waiting';
+      btn.style.background = '#eab308';
+      btn.textContent = 'Wait for Green...';
+      res.textContent = '';
+      arenaTimer = setTimeout(() => {
+        arenaState = 'go';
+        arenaStart = performance.now();
+        btn.style.background = '#22c55e';
+        btn.textContent = 'TAP NOW!';
+      }, 1200 + Math.random() * 2000);
+    } else if (arenaState === 'waiting') {
+      clearTimeout(arenaTimer);
+      arenaState = 'idle';
+      btn.style.background = '';
+      btn.textContent = 'Too Early! Tap to Retry';
+    } else if (arenaState === 'go') {
+      const ms = Math.round(performance.now() - arenaStart);
+      arenaState = 'idle';
+      btn.style.background = '';
+      btn.textContent = 'Start Reflex Test';
+      res.textContent = `Reaction Time: ${ms} ms`;
+    }
+  }
+
+
+  // Firebase Email Authentication
+  function openAuth() {
+    document.getElementById('authModal').classList.add('open');
+  }
+
+  function closeAuth() {
+    document.getElementById('authModal').classList.remove('open');
+  }
+
+  function authMessage(message) {
+    document.getElementById('authStatus').textContent = message;
+  }
+
+  function getAuthInputs() {
+    return {
+      name: document.getElementById('authName').value.trim(),
+      email: document.getElementById('authEmail').value.trim(),
+      password: document.getElementById('authPassword').value
+    };
+  }
+
+  function firebaseError(error) {
+    const messages = {
+      'auth/email-already-in-use': 'This email is already registered. Please login.',
+      'auth/invalid-email': 'Please enter a valid email address.',
+      'auth/weak-password': 'Password must contain at least 6 characters.',
+      'auth/user-not-found': 'Account not found. Please sign up first.',
+      'auth/wrong-password': 'Incorrect email or password.',
+      'auth/invalid-credential': 'Incorrect email or password.',
+      'auth/too-many-requests': 'Too many attempts. Please try again later.',
+      'auth/network-request-failed': 'Network error. Check your internet.'
+    };
+    authMessage(messages[error.code] || 'Authentication failed. Please try again.');
+  }
+
+  async function emailSignup() {
+    const {name, email, password} = getAuthInputs();
+    if (!name || !email || !password) {
+      authMessage('Enter your name, email and password.');
+      return;
+    }
+    if (password.length < 6) {
+      authMessage('Password must contain at least 6 characters.');
+      return;
+    }
+    if (!window.firebase || !firebase.apps.length) {
+      authMessage('Firebase could not load. Check internet and configuration.');
+      return;
+    }
+    try {
+      const result = await firebase.auth().createUserWithEmailAndPassword(email, password);
+      await result.user.updateProfile({displayName: name});
+      authMessage('Account created successfully!');
+    } catch (error) {
+      firebaseError(error);
+    }
+  }
+
+  async function emailLogin() {
+    const {email, password} = getAuthInputs();
+    if (!email || !password) {
+      authMessage('Enter your email and password.');
+      return;
+    }
+    try {
+      await firebase.auth().signInWithEmailAndPassword(email, password);
+    } catch (error) {
+      firebaseError(error);
+    }
+  }
+
+  async function resetPassword() {
+    const email = document.getElementById('authEmail').value.trim();
+    if (!email) {
+      authMessage('Enter your email first.');
+      return;
+    }
+    try {
+      await firebase.auth().sendPasswordResetEmail(email);
+      authMessage('Password reset email sent. Check your inbox.');
+    } catch (error) {
+      firebaseError(error);
+    }
+  }
+
+  const HW_API_URL = 'http://127.0.0.1:3101';
+
+  if (window.firebase && firebase.apps.length) {
+    firebase.auth().onAuthStateChanged(async user => {
+      if (user) {
+        const name = user.displayName || user.email.split('@')[0];
+        safeStore.set('hw_user', name);
+        document.getElementById('userLabel').textContent = `Hi, ${name}`;
+
+        try {
+          const token = await user.getIdToken();
+          const response = await fetch(`${HW_API_URL}/api/me`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || 'Backend authentication failed');
+          }
+
+          console.log('HAMID WORLD backend authenticated:', data.uid);
+          authMessage('Signed in successfully.');
+          closeAuth();
+        } catch (error) {
+          console.error('Backend authentication error:', error);
+          authMessage('Login successful, but backend connection failed.');
+        }
+      } else {
+        safeStore.set('hw_user', 'Abdul');
+        document.getElementById('userLabel').textContent = 'Login';
+      }
+    });
+  } else {
+    console.error('Firebase SDK or configuration failed to load.');
+  }
+
+</script>
+</body>
+</html>

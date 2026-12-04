@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050914">
+<title>HAMID WORLD</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#050914;
+ color:#fff;
+}
+header{
+ padding:25px 20px;
+ background:linear-gradient(135deg,#071b38,#063c78);
+ border-bottom:1px solid #087cff;
+}
+.logo{
+ font-size:27px;
+ font-weight:bold;
+ letter-spacing:1px;
+ color:#39aaff;
+}
+header p{color:#b5d9ff;margin-bottom:0}
+main{padding:20px}
+.search{
+ width:100%;
+ padding:15px;
+ border:1px solid #1769c5;
+ border-radius:12px;
+ background:#0d192b;
+ color:white;
+ font-size:16px;
+ outline:none;
+}
+h2{font-size:20px;margin-top:28px}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:14px;
+}
+.card{
+ background:linear-gradient(145deg,#101f35,#091323);
+ border:1px solid #163d67;
+ border-radius:16px;
+ padding:23px 10px;
+ text-align:center;
+ cursor:pointer;
+ transition:.2s;
+}
+.card:active{transform:scale(.96)}
+.icon{font-size:32px;margin-bottom:10px}
+.card strong{font-size:15px}
+.card p{font-size:12px;color:#91a9c5;margin-bottom:0}
+.page{
+ display:none;
+ margin-top:20px;
+ padding:20px;
+ background:#0c192b;
+ border:1px solid #1769c5;
+ border-radius:14px;
+}
+.page button{
+ background:#087cff;
+ color:white;
+ border:0;
+ padding:12px 18px;
+ border-radius:9px;
+}
+footer{
+ text-align:center;
+ padding:30px;
+ color:#7188a5;
+ font-size:12px;
+}
+
+.search-engines {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+
+.search-engines a {
+  display: block;
+  padding: 20px 12px;
+  text-align: center;
+  text-decoration: none;
+  color: #ffffff;
+  font-size: 17px;
+  font-weight: bold;
+  background: linear-gradient(135deg, #101f3d, #0755a5);
+  border: 1px solid #168bff;
+  border-radius: 14px;
+  box-shadow: 0 0 12px rgba(0, 140, 255, 0.2);
+}
+
+.search-engines a:active {
+  background: #087bdb;
+}
+
+
+#browserToolbar{
+ position:sticky;
+ top:0;
+ z-index:999;
+ background:#071326;
+ border-bottom:1px solid #168bff;
+ padding:10px;
+ box-shadow:0 3px 14px rgba(0,120,255,.2);
+}
+.browser-controls{
+ display:flex;
+ gap:8px;
+ margin-bottom:9px;
+}
+.browser-controls button,
+.browser-address button{
+ background:#087cff;
+ color:white;
+ border:0;
+ border-radius:8px;
+ padding:10px 14px;
+ font-size:17px;
+}
+.browser-address{
+ display:flex;
+ gap:6px;
+ width:100%;
+}
+#browserEngine{
+ max-width:112px;
+ background:#10243e;
+ color:white;
+ border:1px solid #1769c5;
+ border-radius:8px;
+ padding:8px 4px;
+}
+#browserAddress{
+ flex:1;
+ min-width:0;
+ background:#0d192b;
+ color:white;
+ border:1px solid #1769c5;
+ border-radius:8px;
+ padding:11px 8px;
+ font-size:14px;
+}
+
+</style>
+</head>
+
+<body>
+
+<nav id="browserToolbar">
+  <div class="browser-controls">
+    <button onclick="browserBack()" title="Back">←</button>
+    <button onclick="browserForward()" title="Forward">→</button>
+    <button onclick="browserReload()" title="Reload">⟳</button>
+    <button onclick="goHome()" title="Home">⌂</button>
+  </div>
+  <div class="browser-address">
+    <select id="browserEngine">
+      <option value="https://www.google.com/search?q=">Google</option>
+      <option value="https://www.bing.com/search?q=">Bing</option>
+      <option value="https://search.yahoo.com/search?p=">Yahoo</option>
+      <option value="https://duckduckgo.com/?q=">DuckDuckGo</option>
+      <option value="https://search.brave.com/search?q=">Brave</option>
+    </select>
+    <input id="browserAddress" placeholder="Search or enter website URL"
+      onkeydown="if(event.key==='Enter') browserGo()">
+    <button onclick="browserGo()">Go</button>
+  </div>
+</nav>
+
+
+<header>
+ <div class="logo">🌐 HAMID WORLD</div>
+ <p>Your World. Your Tools. One App.</p>
+</header>
+
+<main>
+ <input class="search" id="search" placeholder="🔍 Search sections..." oninput="searchCards()">
+
+ <h2>Welcome Home 👋</h2>
+
+ <div class="grid" id="grid">
+  <div class="card" onclick="openPage('Tools')">
+   <div class="icon">🛠️</div>
+   <strong>Tools</strong><p>Useful online tools</p>
+  </div>
+
+  <div class="card" onclick="openPage('Gaming')">
+   <div class="icon">🎮</div>
+   <strong>Gaming</strong><p>Gaming hub</p>
+  </div>
+
+  <div class="card" onclick="openPage('Services')">
+   <div class="icon">🌐</div>
+   <strong>Services</strong><p>Explore services</p>
+  </div>
+
+  <div class="card" onclick="openPage('Profile')">
+   <div class="icon">👤</div>
+   <strong>Profile</strong><p>Your account</p>
+  </div>
+
+  <div class="card" onclick="openPage('Files')">
+   <div class="icon">📁</div>
+   <strong>Files</strong><p>Your file section</p>
+  </div>
+
+  <div class="card" onclick="openPage('Settings')">
+   <div class="icon">⚙️</div>
+   <strong>Settings</strong><p>App preferences</p>
+  </div>
+ </div>
+
+ <section class="page" id="page">
+  <h2 id="pageTitle"></h2>
+  <p id="pageText"></p>
+  <button onclick="goHome()">← Back to Home</button>
+ </section>
+</main>
+
+<footer>© 2026 HAMID WORLD</footer>
+
+<script>
+function openPage(name){
+ document.getElementById('grid').style.display='none';
+ document.getElementById('search').style.display='none';
+ document.getElementById('page').style.display='block';
+ document.getElementById('pageTitle').textContent=name;
+
+ const pageText = document.getElementById('pageText');
+
+ if(name === 'Tools'){
+   pageText.innerHTML = `
+     <h3>🌐 Search Engines</h3>
+     <div class="search-engines">
+       <a href="https://www.google.com/" target="_blank" rel="noopener">🔎 Google</a>
+       <a href="https://www.bing.com/" target="_blank" rel="noopener">🔵 Bing</a>
+       <a href="https://search.yahoo.com/" target="_blank" rel="noopener">🟣 Yahoo</a>
+       <a href="https://duckduckgo.com/" target="_blank" rel="noopener">🦆 DuckDuckGo</a>
+       <a href="https://search.brave.com/" target="_blank" rel="noopener">🦁 Brave Search</a>
+     </div>`;
+ } else {
+   pageText.textContent =
+     name + ' section is ready for the next development stage.';
+ }
+}
+
+function goHome(){
+ document.getElementById('grid').style.display='grid';
+ document.getElementById('search').style.display='block';
+ document.getElementById('page').style.display='none';
+}
+
+function searchCards(){
+ let value=document.getElementById('search').value.toLowerCase();
+ document.querySelectorAll('.card').forEach(card=>{
+  card.style.display=card.innerText.toLowerCase().includes(value)?'block':'none';
+ });
+}
+
+function browserGo(){
+ const input = document.getElementById('browserAddress');
+ const engine = document.getElementById('browserEngine').value;
+ let value = input.value.trim();
+ if(!value) return;
+
+ let url;
+ if(/^https?:\/\//i.test(value)){
+   url = value;
+ } else if(/^[a-z0-9-]+(\.[a-z0-9-]+)+([/:?#].*)?$/i.test(value)){
+   url = 'https://' + value;
+ } else {
+   url = engine + encodeURIComponent(value);
+ }
+
+ if (window.AndroidBrowser) {
+   AndroidBrowser.openUrl(url);
+ } else {
+   window.open(url, '_blank');
+ }
+}
+
+function browserBack(){
+ if (window.AndroidBrowser) AndroidBrowser.back();
+ else if(history.length > 1) history.back();
+}
+
+function browserForward(){
+ if (window.AndroidBrowser) AndroidBrowser.forward();
+ else history.forward();
+}
+
+function browserReload(){
+ if (window.AndroidBrowser) AndroidBrowser.reload();
+ else location.reload();
+}
+
+</script>
+
+</body>
+</html>

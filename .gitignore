@@ -7,3 +7,6 @@ apkwork/
 *.keystore
 *.dex
 local.properties
+backend/node_modules/
+backend/.env
+backend/firebase-service-account.json

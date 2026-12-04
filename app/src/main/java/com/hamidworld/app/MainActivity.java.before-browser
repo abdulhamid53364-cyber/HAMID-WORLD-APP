@@ -1,0 +1,110 @@
+package com.hamidworld.app;
+
+import android.app.Activity;
+import android.os.Bundle;
+import android.graphics.Color;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.ProgressBar;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.webkit.WebSettings;
+import android.os.Handler;
+
+public class MainActivity extends Activity {
+
+    WebView webView;
+    FrameLayout layout;
+    Handler handler = new Handler();
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        getWindow().setStatusBarColor(Color.WHITE);
+        getWindow().setNavigationBarColor(Color.WHITE);
+        getWindow().getDecorView().setSystemUiVisibility(
+            View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR |
+            View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        );
+
+        layout = new FrameLayout(this);
+        layout.setBackgroundColor(Color.WHITE);
+
+        LinearLayout splash = new LinearLayout(this);
+        splash.setOrientation(LinearLayout.VERTICAL);
+        splash.setGravity(Gravity.CENTER);
+        splash.setBackgroundColor(Color.WHITE);
+
+        TextView logo = new TextView(this);
+        logo.setText("HW");
+        logo.setTextSize(52);
+        logo.setTextColor(Color.rgb(0, 120, 255));
+        logo.setGravity(Gravity.CENTER);
+        logo.setTypeface(null, 1);
+
+        TextView title = new TextView(this);
+        title.setText("HAMID WORLD");
+        title.setTextSize(24);
+        title.setTextColor(Color.BLACK);
+        title.setGravity(Gravity.CENTER);
+        title.setTypeface(null, 1);
+
+        TextView loading = new TextView(this);
+        loading.setText("Loading your world...");
+        loading.setTextSize(14);
+        loading.setTextColor(Color.GRAY);
+        loading.setGravity(Gravity.CENTER);
+
+        ProgressBar progress = new ProgressBar(this, null,
+            android.R.attr.progressBarStyleHorizontal);
+        progress.setIndeterminate(true);
+
+        LinearLayout.LayoutParams progressParams =
+            new LinearLayout.LayoutParams(220, 8);
+        progressParams.setMargins(0, 25, 0, 0);
+
+        splash.addView(logo);
+        splash.addView(title);
+        splash.addView(loading);
+        splash.addView(progress, progressParams);
+
+        FrameLayout.LayoutParams splashParams =
+            new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            );
+
+        layout.addView(splash, splashParams);
+        setContentView(layout);
+
+        handler.postDelayed(() -> openWebsite(), 1800);
+    }
+
+    private void openWebsite() {
+        webView = new WebView(this);
+        webView.setBackgroundColor(Color.BLACK);
+        webView.setWebViewClient(new WebViewClient());
+
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+
+        webView.loadUrl("file:///android_asset/index.html");
+
+        layout.removeAllViews();
+        layout.addView(webView);
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            super.onBackPressed();
+        }
+    }
+}
